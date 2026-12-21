@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -81,12 +81,14 @@ export default function OverviewScreen() {
           );
         })}
 
-        <Link href="/plan" asChild>
-          <Pressable style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
-            <Text style={styles.primaryButtonText}>Review contributions</Text>
-            <Text style={styles.primaryButtonText}>↗</Text>
-          </Pressable>
-        </Link>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/plan')}
+          style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.primaryButtonText}>Review contributions</Text>
+          <Text style={styles.primaryButtonText}>↗</Text>
+        </Pressable>
 
         <View style={styles.notice}>
           <Text style={styles.noticeMark}>i</Text>

@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -19,11 +19,13 @@ export default function PlansScreen() {
         <Text style={styles.title}>Plans & people</Text>
         <Text style={styles.subtitle}>Track each person's share. Payments are marked manually.</Text>
 
-        <Link href="/add-plan" asChild>
-          <Pressable style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}>
-            <Text style={styles.addButtonText}>+ Add a plan</Text>
-          </Pressable>
-        </Link>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/add-plan')}
+          style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.addButtonText}>+ Add a plan</Text>
+        </Pressable>
 
         {plans.map((plan) => {
           const share = getShareAmount(plan);

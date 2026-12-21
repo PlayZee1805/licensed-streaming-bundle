@@ -6,6 +6,9 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "planmate",
+    "android": {
+      "package": "com.playzee1805.planmate"
+    },
     "plugins": ["expo-router"],
     "experiments": {
       "typedRoutes": true

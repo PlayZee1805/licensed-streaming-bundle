@@ -11,6 +11,10 @@ npm run start
 
 Press `i` or `a` in the Expo terminal to open an iOS or Android simulator, or use Expo Go to scan the QR code.
 
+## Build an Android test APK
+
+The GitHub Actions workflow named **Android preview APK** builds an installable debug APK. Run it from the repository's **Actions** tab, then download the `planmate-android-preview` artifact and extract it on your Android phone. Android may ask you to allow installs from the browser or file manager. This is a private test build, not a Play Store release.
+
 ## Sharing responsibly
 
 Check each provider's current terms before inviting participants or collecting contributions; family plans may restrict who is eligible. Planmate is a cost tracker only and does not change those terms or grant access.

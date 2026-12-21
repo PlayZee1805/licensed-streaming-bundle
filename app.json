@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Vela",
+    "slug": "vela-streaming-bundle",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "vela",
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

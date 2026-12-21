@@ -1,6 +1,6 @@
 # Planmate — shared plan cost tracker
 
-A mobile-first Expo prototype for tracking eligible participants and manually recording contributions toward shared monthly plan bills. Sample plans and amounts are in-memory demo data; the app does not collect money, provide subscription access, or store provider credentials.
+A mobile-first Expo prototype for adding and editing shared plans, managing eligible participants, and manually recording contributions toward monthly bills. Sample plans and amounts are in-memory demo data; the app does not collect money, provide subscription access, or store provider credentials.
 
 ## Run locally
 

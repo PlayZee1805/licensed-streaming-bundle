@@ -39,6 +39,14 @@ export default function PlansScreen() {
                   <Text style={styles.planName}>{plan.name}</Text>
                   <Text style={styles.planMeta}>{formatMoney(plan.monthlyCost)} monthly bill · {payerCount + 1} eligible people</Text>
                 </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Edit ${plan.name}`}
+                  onPress={() => router.push({ pathname: '/add-plan', params: { planId: plan.id } })}
+                  style={styles.editButton}
+                >
+                  <Text style={styles.editButtonText}>Edit</Text>
+                </Pressable>
               </View>
 
               <View style={styles.shareInfo}>
@@ -130,6 +138,8 @@ const styles = StyleSheet.create({
   planIcon: { width: 39, height: 39, borderRadius: 13, backgroundColor: '#292923', alignItems: 'center', justifyContent: 'center' },
   planIconText: { color: lime, fontSize: 17, fontWeight: '700' },
   planTitleGroup: { flex: 1, marginLeft: 11 },
+  editButton: { backgroundColor: '#292D20', borderRadius: 7, paddingHorizontal: 9, paddingVertical: 6, marginLeft: 7 },
+  editButtonText: { color: lime, fontSize: 8, fontWeight: '700' },
   planName: { color: ink, fontSize: 13, fontWeight: '700' },
   planMeta: { color: muted, fontSize: 9, marginTop: 4 },
   shareInfo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 17 },

@@ -18,6 +18,7 @@ export type SharedPlan = {
 type PlanDataContextValue = {
   plans: SharedPlan[];
   addPlan: (name: string, monthlyCost: number, participantNames: string[]) => void;
+  updatePlan: (planId: string, name: string, monthlyCost: number, participantNames: string[]) => void;
   toggleContribution: (planId: string, memberId: string) => void;
 };
 
@@ -47,6 +48,19 @@ const initialPlans: SharedPlan[] = [
 
 const PlanDataContext = createContext<PlanDataContextValue | null>(null);
 
+function getUniqueParticipantNames(participantNames: string[]) {
+  return participantNames.reduce<string[]>((names, currentName) => {
+    const normalizedName = currentName.trim();
+    const isAlreadyIncluded = names.some(
+      (existingName) => existingName.toLowerCase() === normalizedName.toLowerCase(),
+    );
+    if (normalizedName && normalizedName.toLowerCase() !== 'you' && !isAlreadyIncluded) {
+      names.push(normalizedName);
+    }
+    return names;
+  }, []);
+}
+
 export function PlanDataProvider({ children }: { children: ReactNode }) {
   const [plans, setPlans] = useState(initialPlans);
 
@@ -69,16 +83,7 @@ export function PlanDataProvider({ children }: { children: ReactNode }) {
 
   const addPlan = (name: string, monthlyCost: number, participantNames: string[]) => {
     const id = `plan-${Date.now()}`;
-    const uniqueNames = participantNames.reduce<string[]>((names, currentName) => {
-      const normalizedName = currentName.trim();
-      const isAlreadyIncluded = names.some(
-        (existingName) => existingName.toLowerCase() === normalizedName.toLowerCase(),
-      );
-      if (normalizedName && normalizedName.toLowerCase() !== 'you' && !isAlreadyIncluded) {
-        names.push(normalizedName);
-      }
-      return names;
-    }, []);
+    const uniqueNames = getUniqueParticipantNames(participantNames);
 
     setPlans((currentPlans) => [
       ...currentPlans,
@@ -98,8 +103,49 @@ export function PlanDataProvider({ children }: { children: ReactNode }) {
     ]);
   };
 
+  const updatePlan = (
+    planId: string,
+    name: string,
+    monthlyCost: number,
+    participantNames: string[],
+  ) => {
+    const uniqueNames = getUniqueParticipantNames(participantNames);
+
+    setPlans((currentPlans) =>
+      currentPlans.map((plan) => {
+        if (plan.id !== planId) return plan;
+
+        const host = plan.members.find((member) => member.status === 'host') ?? {
+          id: `${planId}-host`,
+          name: 'You · host',
+          status: 'host' as const,
+        };
+        const participants = uniqueNames.map((memberName, index) => {
+          const existingMember = plan.members.find(
+            (member) =>
+              member.status !== 'host' && member.name.toLowerCase() === memberName.toLowerCase(),
+          );
+          return existingMember
+            ? { ...existingMember, name: memberName }
+            : {
+                id: `${planId}-member-${Date.now()}-${index}`,
+                name: memberName,
+                status: 'due' as const,
+              };
+        });
+
+        return {
+          ...plan,
+          name: name.trim(),
+          monthlyCost,
+          members: [host, ...participants],
+        };
+      }),
+    );
+  };
+
   return (
-    <PlanDataContext.Provider value={{ plans, addPlan, toggleContribution }}>
+    <PlanDataContext.Provider value={{ plans, addPlan, updatePlan, toggleContribution }}>
       {children}
     </PlanDataContext.Provider>
   );

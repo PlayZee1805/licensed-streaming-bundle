@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -20,16 +20,44 @@ const muted = '#9A9AA2';
 const lime = '#D5F56B';
 
 export default function AddPlanScreen() {
-  const { addPlan } = usePlanData();
+  const { plans, addPlan, updatePlan } = usePlanData();
+  const params = useLocalSearchParams<{ planId?: string }>();
+  const planId = typeof params.planId === 'string' ? params.planId : undefined;
+  const editingPlan = planId ? plans.find((plan) => plan.id === planId) : undefined;
   const [name, setName] = useState('');
   const [monthlyCost, setMonthlyCost] = useState('');
   const [participants, setParticipants] = useState('');
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    if (!planId) {
+      setName('');
+      setMonthlyCost('');
+      setParticipants('');
+      setError('');
+      return;
+    }
+    if (editingPlan) {
+      setName(editingPlan.name);
+      setMonthlyCost(editingPlan.monthlyCost.toFixed(2));
+      setParticipants(
+        editingPlan.members
+          .filter((member) => member.status !== 'host')
+          .map((member) => member.name)
+          .join(', '),
+      );
+      setError('');
+    }
+  }, [planId, editingPlan?.id]);
+
   const savePlan = () => {
     const amount = Number(monthlyCost.replace(',', '.'));
     const names = participants.split(',').map((participant) => participant.trim()).filter(Boolean);
 
+    if (planId && !editingPlan) {
+      setError('This plan could not be found.');
+      return;
+    }
     if (!name.trim()) {
       setError('Enter a name for this plan.');
       return;
@@ -43,7 +71,11 @@ export default function AddPlanScreen() {
       return;
     }
 
-    addPlan(name, amount, names);
+    if (editingPlan) {
+      updatePlan(editingPlan.id, name, amount, names);
+    } else {
+      addPlan(name, amount, names);
+    }
     router.back();
   };
 
@@ -55,11 +87,15 @@ export default function AddPlanScreen() {
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={styles.closeButton}>
               <Text style={styles.closeText}>×</Text>
             </Pressable>
-            <Text style={styles.kicker}>NEW SHARED PLAN</Text>
+            <Text style={styles.kicker}>{editingPlan ? 'EDIT SHARED PLAN' : 'NEW SHARED PLAN'}</Text>
           </View>
 
-          <Text style={styles.title}>Add a plan.</Text>
-          <Text style={styles.subtitle}>Enter the bill and who is eligible to share it. You’re included automatically.</Text>
+          <Text style={styles.title}>{editingPlan ? 'Edit this plan.' : 'Add a plan.'}</Text>
+          <Text style={styles.subtitle}>
+            {editingPlan
+              ? 'Update the bill or participant list. You stay included automatically.'
+              : 'Enter the bill and who is eligible to share it. You’re included automatically.'}
+          </Text>
 
           <Text style={styles.label}>PLAN NAME</Text>
           <TextInput
@@ -97,7 +133,9 @@ export default function AddPlanScreen() {
             style={[styles.input, styles.peopleInput]}
             value={participants}
           />
-          <Text style={styles.helper}>Separate names with commas. Only add people permitted by the service’s current plan terms.</Text>
+          <Text style={styles.helper}>
+            Separate names with commas. Remove a name to remove that person. Only include people permitted by the service’s current plan terms.
+          </Text>
 
           {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
 
@@ -112,7 +150,7 @@ export default function AddPlanScreen() {
             onPress={savePlan}
             style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
           >
-            <Text style={styles.saveButtonText}>Save plan</Text>
+            <Text style={styles.saveButtonText}>{editingPlan ? 'Save changes' : 'Save plan'}</Text>
             <Text style={styles.saveButtonText}>↗</Text>
           </Pressable>
         </ScrollView>

@@ -35,22 +35,22 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Discover',
+          title: 'Overview',
           tabBarIcon: ({ color }) => <TabGlyph symbol="⌂" color={color} />,
         }}
       />
       <Tabs.Screen
         name="plan"
         options={{
-          title: 'My plan',
+          title: 'Plans',
           tabBarIcon: ({ color }) => <TabGlyph symbol="◈" color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
-          tabBarIcon: ({ color }) => <TabGlyph symbol="○" color={color} />,
+          title: 'Info',
+          tabBarIcon: ({ color }) => <TabGlyph symbol="i" color={color} />,
         }}
       />
     </Tabs>

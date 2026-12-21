@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Vela",
-    "slug": "vela-streaming-bundle",
+    "name": "Planmate",
+    "slug": "planmate-shared-costs",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "scheme": "vela",
+    "scheme": "planmate",
     "plugins": ["expo-router"],
     "experiments": {
       "typedRoutes": true

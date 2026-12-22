@@ -28,6 +28,7 @@ export default function AddPlanScreen() {
   const [monthlyCost, setMonthlyCost] = useState('');
   const [participants, setParticipants] = useState('');
   const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (!planId) {
@@ -50,7 +51,7 @@ export default function AddPlanScreen() {
     }
   }, [planId, editingPlan?.id]);
 
-  const savePlan = () => {
+  const savePlan = async () => {
     const amount = Number(monthlyCost.replace(',', '.'));
     const names = participants.split(',').map((participant) => participant.trim()).filter(Boolean);
 
@@ -71,12 +72,19 @@ export default function AddPlanScreen() {
       return;
     }
 
-    if (editingPlan) {
-      updatePlan(editingPlan.id, name, amount, names);
-    } else {
-      addPlan(name, amount, names);
+    setIsSaving(true);
+    try {
+      if (editingPlan) {
+        await updatePlan(editingPlan.id, name, amount, names);
+      } else {
+        await addPlan(name, amount, names);
+      }
+      router.back();
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'Could not save this plan.');
+    } finally {
+      setIsSaving(false);
     }
-    router.back();
   };
 
   return (
@@ -147,10 +155,13 @@ export default function AddPlanScreen() {
 
           <Pressable
             accessibilityRole="button"
-            onPress={savePlan}
-            style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
+            disabled={isSaving}
+            onPress={() => void savePlan()}
+            style={({ pressed }) => [styles.saveButton, pressed && styles.pressed, isSaving && styles.disabled]}
           >
-            <Text style={styles.saveButtonText}>{editingPlan ? 'Save changes' : 'Save plan'}</Text>
+            <Text style={styles.saveButtonText}>
+              {isSaving ? 'Saving…' : editingPlan ? 'Save changes' : 'Save plan'}
+            </Text>
             <Text style={styles.saveButtonText}>↗</Text>
           </Pressable>
         </ScrollView>
@@ -184,4 +195,5 @@ const styles = StyleSheet.create({
   saveButton: { backgroundColor: lime, borderRadius: 12, paddingHorizontal: 15, paddingVertical: 14, marginTop: 19, flexDirection: 'row', justifyContent: 'space-between' },
   saveButtonText: { color: '#171A10', fontWeight: '700', fontSize: 11 },
   pressed: { opacity: 0.75 },
+  disabled: { opacity: 0.6 },
 });

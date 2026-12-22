@@ -19,4 +19,12 @@ The GitHub Actions workflow named **Android preview APK** builds a standalone in
 
 Check each provider's current terms before inviting participants or collecting contributions; family plans may restrict who is eligible. Planmate is a cost tracker only and does not change those terms or grant access.
 
-The current preview resets when it closes. A production app would need secure sign-in, persistent storage, clear privacy disclosures, and a review of applicable payment and consumer-protection requirements.
+## Sync across devices
+
+Planmate uses Supabase email sign-in and a private `shared_plans` table. To enable sync:
+
+1. Create a Supabase project and run `supabase/migrations/20261221150000_shared_plans.sql` in its SQL Editor.
+2. Copy the project's URL and publishable/anon key into a local `.env` file using `.env.example` as a template. Never use or share a `service_role` key in the app.
+3. Restart Expo. For Android builds, add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as GitHub Actions repository variables before running the **Android preview APK** workflow.
+
+The database policy limits each signed-in account to its own plans. Without Supabase configuration, the app stays in demo mode and its sample data resets on reload.

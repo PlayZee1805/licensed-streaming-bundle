@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { formatMoney, getShareAmount, usePlanData } from '../../context/PlanDataContext';
@@ -26,6 +26,10 @@ export default function PlansScreen() {
         >
           <Text style={styles.addButtonText}>+ Add a plan</Text>
         </Pressable>
+
+        {!plans.length && (
+          <Text style={styles.emptyState}>No plans yet. Add a plan to start tracking shared costs.</Text>
+        )}
 
         {plans.map((plan) => {
           const share = getShareAmount(plan);
@@ -90,7 +94,14 @@ export default function PlansScreen() {
                       <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={`${member.status === 'due' ? 'Mark' : 'Undo'} ${member.name}'s ${formatMoney(share)} payment`}
-                        onPress={() => toggleContribution(plan.id, member.id)}
+                        onPress={() => {
+                          void toggleContribution(plan.id, member.id).catch((error: unknown) =>
+                            Alert.alert(
+                              'Could not sync payment status',
+                              error instanceof Error ? error.message : 'Please try again.',
+                            ),
+                          );
+                        }}
                         style={[
                           styles.paymentButton,
                           member.status === 'received' ? styles.receivedButton : styles.dueButton,
@@ -171,5 +182,6 @@ const styles = StyleSheet.create({
   termsNote: { marginTop: 3, borderRadius: 15, padding: 15, backgroundColor: '#191A16', borderWidth: 1, borderColor: '#30332A' },
   termsTitle: { color: lime, fontSize: 10, fontWeight: '800' },
   termsCopy: { color: muted, fontSize: 9, lineHeight: 14, marginTop: 6 },
+  emptyState: { color: muted, fontSize: 11, lineHeight: 17, backgroundColor: '#17171B', borderRadius: 13, padding: 15, marginBottom: 14 },
   pressed: { opacity: 0.75 },
 });

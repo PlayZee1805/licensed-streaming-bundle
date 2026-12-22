@@ -1,5 +1,8 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { usePlanData } from '../../context/PlanDataContext';
 
 const background = '#0B0B0D';
 const ink = '#F5F5F3';
@@ -13,6 +16,16 @@ const reminders = [
 ];
 
 export default function InfoScreen() {
+  const { cloudConfigured, session, isSyncing, syncError, signOut } = usePlanData();
+  const [accountError, setAccountError] = useState('');
+  const syncLabel = !cloudConfigured
+    ? 'Demo mode'
+    : isSyncing
+      ? 'Syncing…'
+      : syncError
+        ? 'Sync needs attention'
+        : 'Cloud sync on';
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -23,10 +36,34 @@ export default function InfoScreen() {
         <View style={styles.previewCard}>
           <View style={styles.previewIcon}><Text style={styles.previewIconText}>✓</Text></View>
           <View style={styles.previewInfo}>
-            <Text style={styles.previewTitle}>Local preview</Text>
-            <Text style={styles.previewCopy}>Example plans and payment status reset when you close the app.</Text>
+            <Text style={styles.previewTitle}>{syncLabel}</Text>
+            <Text style={styles.previewCopy}>
+              {cloudConfigured
+                ? `Signed in as ${session?.user.email ?? 'your account'}. Your plans and payment status sync across devices.`
+                : 'Example plans reset when you close the app. Add Supabase settings to enable account sign-in and cloud sync.'}
+            </Text>
           </View>
         </View>
+
+        {cloudConfigured && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setAccountError('');
+              void signOut().catch((error: unknown) =>
+                setAccountError(error instanceof Error ? error.message : 'Could not sign out.'),
+              );
+            }}
+            style={styles.signOutButton}
+          >
+            <Text style={styles.signOutText}>Sign out</Text>
+          </Pressable>
+        )}
+        {!!(syncError || accountError) && (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {accountError || syncError}
+          </Text>
+        )}
 
         <Text style={styles.sectionTitle}>Good to know</Text>
         {reminders.map(([title, body], index) => (
@@ -57,6 +94,9 @@ const styles = StyleSheet.create({
   previewInfo: { flex: 1, marginLeft: 11 },
   previewTitle: { color: ink, fontSize: 11, fontWeight: '700' },
   previewCopy: { color: muted, fontSize: 9, lineHeight: 13, marginTop: 4 },
+  signOutButton: { alignSelf: 'flex-start', backgroundColor: '#24242A', borderRadius: 9, paddingHorizontal: 12, paddingVertical: 9, marginTop: 11 },
+  signOutText: { color: ink, fontSize: 9, fontWeight: '700' },
+  error: { color: '#FF9C8E', fontSize: 9, lineHeight: 14, marginTop: 9 },
   sectionTitle: { color: ink, fontSize: 16, fontWeight: '700', marginTop: 28, marginBottom: 12 },
   reminderCard: { flexDirection: 'row', padding: 15, marginBottom: 9, borderRadius: 15, backgroundColor: '#17171B' },
   number: { color: lime, fontSize: 9, fontWeight: '800', marginRight: 12, marginTop: 1 },

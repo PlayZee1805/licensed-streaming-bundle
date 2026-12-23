@@ -12,11 +12,11 @@ const lime = '#D5F56B';
 const reminders = [
   ['Check each service’s rules', 'Family and household plans can limit who is eligible to join. Confirm the current terms before inviting anyone.'],
   ['Keep account access private', 'Never enter or share service passwords here. Planmate only tracks names, costs, and manually recorded contributions.'],
-  ['Payments happen elsewhere', 'This preview does not move money or verify transfers. Mark a contribution received only after you confirm it.'],
+  ['Payments happen elsewhere', 'Planmate does not move money or verify transfers. Mark a contribution received only after you confirm it.'],
 ];
 
 export default function InfoScreen() {
-  const { cloudConfigured, session, isSyncing, syncError, signOut } = usePlanData();
+  const { cloudConfigured, session, isSyncing, syncError, reminderError, signOut } = usePlanData();
   const [accountError, setAccountError] = useState('');
   const syncLabel = !cloudConfigured
     ? 'Demo mode'
@@ -59,9 +59,9 @@ export default function InfoScreen() {
             <Text style={styles.signOutText}>Sign out</Text>
           </Pressable>
         )}
-        {!!(syncError || accountError) && (
+        {!!(syncError || accountError || reminderError) && (
           <Text accessibilityRole="alert" style={styles.error}>
-            {accountError || syncError}
+            {accountError || syncError || reminderError}
           </Text>
         )}
 

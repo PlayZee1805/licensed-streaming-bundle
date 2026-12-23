@@ -28,3 +28,7 @@ Planmate uses Supabase email sign-in and a private `shared_plans` table. To enab
 3. Restart Expo. For Android builds, add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as GitHub Actions repository variables before running the **Android preview APK** workflow.
 
 The database policy limits each signed-in account to its own plans. Without Supabase configuration, the app stays in demo mode and its sample data resets on reload.
+
+## Monthly reminders and payment history
+
+Run `supabase/migrations/20261223000000_monthly_payment_reminders.sql` in the Supabase SQL Editor after the original migration. Plans can then store a monthly due day (1–28), optional participant WhatsApp numbers, and a per-month payment history. Android schedules a local notification for 9:00 am on each plan's due day. WhatsApp reminders and thank-you notes open as drafts for the host to review and send; the app does not send them automatically. Participants marked received become due again in the next month while prior payment records remain available in the plan data.

@@ -27,6 +27,8 @@ export default function AddPlanScreen() {
   const [name, setName] = useState('');
   const [monthlyCost, setMonthlyCost] = useState('');
   const [participants, setParticipants] = useState('');
+  const [whatsappNumbers, setWhatsappNumbers] = useState('');
+  const [dueDay, setDueDay] = useState('5');
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -35,6 +37,8 @@ export default function AddPlanScreen() {
       setName('');
       setMonthlyCost('');
       setParticipants('');
+      setWhatsappNumbers('');
+      setDueDay('5');
       setError('');
       return;
     }
@@ -47,6 +51,13 @@ export default function AddPlanScreen() {
           .map((member) => member.name)
           .join(', '),
       );
+      setWhatsappNumbers(
+        editingPlan.members
+          .filter((member) => member.status !== 'host' && member.whatsappNumber)
+          .map((member) => `${member.name}: ${member.whatsappNumber}`)
+          .join('\n'),
+      );
+      setDueDay(String(editingPlan.dueDay));
       setError('');
     }
   }, [planId, editingPlan?.id]);
@@ -54,6 +65,8 @@ export default function AddPlanScreen() {
   const savePlan = async () => {
     const amount = Number(monthlyCost.replace(',', '.'));
     const names = participants.split(',').map((participant) => participant.trim()).filter(Boolean);
+    const paymentDueDay = Number(dueDay);
+    const contacts: Record<string, string> = {};
 
     if (planId && !editingPlan) {
       setError('This plan could not be found.');
@@ -71,13 +84,35 @@ export default function AddPlanScreen() {
       setError('Add at least one eligible participant besides you.');
       return;
     }
+    if (!Number.isInteger(paymentDueDay) || paymentDueDay < 1 || paymentDueDay > 28) {
+      setError('Choose a due day between 1 and 28 so it occurs every month.');
+      return;
+    }
+    for (const contactLine of whatsappNumbers.split('\n').map((line) => line.trim()).filter(Boolean)) {
+      const separator = contactLine.indexOf(':');
+      if (separator < 1) {
+        setError('Enter WhatsApp numbers as “Name: +265…” on separate lines.');
+        return;
+      }
+      const contactName = contactLine.slice(0, separator).trim().toLowerCase();
+      const phoneNumber = contactLine.slice(separator + 1).trim().replace(/[\s()-]/g, '');
+      if (!names.some((participantName) => participantName.toLowerCase() === contactName)) {
+        setError(`“${contactLine.slice(0, separator).trim()}” is not in the participant list.`);
+        return;
+      }
+      if (!/^\+?[1-9]\d{7,14}$/.test(phoneNumber)) {
+        setError(`Enter ${contactLine.slice(0, separator).trim()}'s number with country code, such as +265…`);
+        return;
+      }
+      contacts[contactName] = phoneNumber;
+    }
 
     setIsSaving(true);
     try {
       if (editingPlan) {
-        await updatePlan(editingPlan.id, name, amount, names);
+        await updatePlan(editingPlan.id, name, amount, names, contacts, paymentDueDay);
       } else {
-        await addPlan(name, amount, names);
+        await addPlan(name, amount, names, contacts, paymentDueDay);
       }
       router.back();
     } catch (saveError) {
@@ -145,11 +180,40 @@ export default function AddPlanScreen() {
             Separate names with commas. Remove a name to remove that person. Only include people permitted by the service’s current plan terms.
           </Text>
 
+          <Text style={[styles.label, styles.inputLabel]}>WHATSAPP NUMBERS (OPTIONAL)</Text>
+          <TextInput
+            accessibilityLabel="Participant WhatsApp numbers"
+            autoCapitalize="none"
+            autoCorrect={false}
+            multiline
+            onChangeText={setWhatsappNumbers}
+            placeholder={'Alex: +265991234567\nSam: +265881234567'}
+            placeholderTextColor="#686870"
+            style={[styles.input, styles.contactInput]}
+            value={whatsappNumbers}
+          />
+          <Text style={styles.helper}>One participant per line, with the full country code. Numbers sync privately with this plan and are only used to open WhatsApp drafts.</Text>
+
+          <Text style={[styles.label, styles.inputLabel]}>MONTHLY PAYMENT DUE DAY</Text>
+          <View style={styles.amountInput}>
+            <TextInput
+              accessibilityLabel="Monthly payment due day"
+              keyboardType="number-pad"
+              maxLength={2}
+              onChangeText={setDueDay}
+              placeholder="5"
+              placeholderTextColor="#686870"
+              style={styles.amountField}
+              value={dueDay}
+            />
+            <Text style={styles.monthSuffix}>of each month · 9:00 am reminder</Text>
+          </View>
+
           {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
 
           <View style={styles.notice}>
             <Text style={styles.noticeText}>
-              Each person’s share is estimated evenly across you and the participants. This app only tracks contributions; it doesn’t collect payments or store account logins.
+              Each person’s share is estimated evenly across you and the participants. Planmate schedules a 9:00 am monthly due-day notification. WhatsApp opens message drafts for you to send; the app does not send them automatically.
             </Text>
           </View>
 
@@ -188,6 +252,7 @@ const styles = StyleSheet.create({
   amountField: { color: ink, fontSize: 13, paddingVertical: 13, flex: 1 },
   monthSuffix: { color: muted, fontSize: 10 },
   peopleInput: { minHeight: 48 },
+  contactInput: { minHeight: 74, textAlignVertical: 'top' },
   helper: { color: muted, fontSize: 9, lineHeight: 14, marginTop: 7 },
   error: { color: '#FF9C8E', fontSize: 10, marginTop: 12 },
   notice: { backgroundColor: '#191A16', borderColor: '#30332A', borderWidth: 1, borderRadius: 13, padding: 13, marginTop: 22 },
